@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102a43">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mon Budget">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+<title>Mon Budget</title>
+</head>
+<body>
+<header class="topbar">
+  <div><div class="eyebrow">Budget familial</div><h1>Mon Budget</h1></div>
+  <button id="installHelp" class="round">＋</button>
+</header>
+
+<main>
+<section id="dashboard" class="view active">
+  <div class="period">
+    <button id="prevPeriod">‹</button>
+    <div><strong id="periodTitle"></strong><small id="periodDates"></small></div>
+    <button id="nextPeriod">›</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><small>Solde début</small><strong id="kpiStart"></strong></div>
+    <div class="kpi green"><small>Revenus</small><strong id="kpiIncome"></strong></div>
+    <div class="kpi orange"><small>Sorties</small><strong id="kpiOut"></strong></div>
+    <div class="kpi blue"><small>Argent libre</small><strong id="kpiFree"></strong></div>
+  </div>
+
+  <div id="statusCard" class="status"></div>
+
+  <div class="card">
+    <div class="row-title"><h2>Résumé</h2><button data-go="periods">Voir tout</button></div>
+    <div class="stats">
+      <div><span>Disponible / jour</span><strong id="dailyFree"></strong></div>
+      <div><span>Dépenses récurrentes</span><strong id="recExpense"></strong></div>
+      <div><span>Dépenses ponctuelles</span><strong id="txExpense"></strong></div>
+      <div><span>Épargne</span><strong id="savingTotal"></strong></div>
+      <div><span>Réserve de sécurité</span><strong id="reserveDisplay"></strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row-title"><h2>Projection</h2><span class="chip">12 périodes</span></div>
+    <canvas id="chart" height="180"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Puis-je dépenser ?</h2>
+    <p class="muted">Teste un achat avant de le faire.</p>
+    <div class="inline"><input id="spendInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex. 350"><button id="spendBtn" class="primary">Simuler</button></div>
+    <div id="spendResult" class="result hidden"></div>
+  </div>
+
+  <div class="card">
+    <div class="row-title"><h2>Cartes</h2><button data-go="cards">Gérer</button></div>
+    <div id="cardsSummary"></div>
+  </div>
+
+  <div class="card">
+    <div class="row-title"><h2>Objectifs</h2><button data-go="goals">Gérer</button></div>
+    <div id="goalsSummary"></div>
+  </div>
+</section>
+
+<section id="periods" class="view">
+  <div class="page-title"><div><div class="eyebrow">Prévisions</div><h2>Périodes de 14 jours</h2></div></div>
+  <div class="card scroll" id="periodsTable"></div>
+</section>
+
+<section id="add" class="view">
+  <div class="page-title"><div><div class="eyebrow">Saisie</div><h2>Ajouter un mouvement</h2></div></div>
+  <form id="txForm" class="card form">
+    <label>Date<input id="txDate" type="date" required></label>
+    <label>Type<select id="txType"><option value="expense">Dépense</option><option value="income">Revenu</option><option value="saving">Épargne</option><option value="adjustment">Ajustement +</option><option value="adjustmentNegative">Ajustement -</option></select></label>
+    <label>Catégorie<input id="txCategory" placeholder="Épicerie, voiture..." required></label>
+    <label>Description<input id="txDescription" placeholder="Facultatif"></label>
+    <label>Montant<input id="txAmount" type="number" min="0" step="0.01" inputmode="decimal" required></label>
+    <button class="primary wide">Ajouter</button>
+  </form>
+  <div class="card"><div class="row-title"><h2>Transactions récentes</h2><button id="clearTx" class="danger-link">Effacer tout</button></div><div id="txList"></div></div>
+</section>
+
+<section id="recurring" class="view">
+  <div class="page-title"><div><div class="eyebrow">Automatique</div><h2>Récurrents</h2></div><button id="newRecurring" class="primary smallbtn">+ Ajouter</button></div>
+  <div id="recurringList"></div>
+</section>
+
+<section id="cards" class="view">
+  <div class="page-title"><div><div class="eyebrow">Dettes</div><h2>Cartes de crédit</h2></div><button id="newCard" class="primary smallbtn">+ Carte</button></div>
+  <div id="cardsList"></div>
+</section>
+
+<section id="goals" class="view">
+  <div class="page-title"><div><div class="eyebrow">Épargne</div><h2>Objectifs</h2></div><button id="newGoal" class="primary smallbtn">+ Objectif</button></div>
+  <div id="goalsList"></div>
+</section>
+
+<section id="settings" class="view">
+  <div class="page-title"><div><div class="eyebrow">Application</div><h2>Réglages</h2></div></div>
+  <form id="settingsForm" class="card form">
+    <label>Date d'ancrage / paie<input id="anchorDate" type="date"></label>
+    <label>Salaire principal / paie<input id="salaryAmount" type="number" min="0" step="0.01"></label>
+    <label>Solde initial<input id="initialBalance" type="number" step="0.01"></label>
+    <label>Réserve de sécurité<input id="reserve" type="number" min="0" step="0.01"></label>
+    <label>Seuil orange<input id="orangeThreshold" type="number" min="0" step="0.01"></label>
+    <label>Seuil confortable<input id="comfortableThreshold" type="number" min="0" step="0.01"></label>
+    <button class="primary wide">Enregistrer</button>
+  </form>
+  <div class="card">
+    <h2>Sauvegarde</h2><p class="muted">Les données restent stockées localement dans l'application.</p>
+    <div class="stack">
+      <button id="exportBackup" class="secondary">Exporter une sauvegarde</button>
+      <label class="secondary upload">Importer une sauvegarde<input id="importBackup" type="file" accept=".json,application/json" hidden></label>
+      <button id="resetData" class="secondary danger">Réinitialiser</button>
+    </div>
+  </div>
+  <div class="card"><h2>Installer sur iPhone</h2><ol><li>Ouvre l'adresse HTTPS dans Safari.</li><li>Touche <strong>Partager</strong>.</li><li>Choisis <strong>Sur l'écran d'accueil</strong>.</li><li>Touche <strong>Ajouter</strong>.</li></ol><p class="muted smalltext">Après la première ouverture, l'app peut fonctionner hors ligne.</p></div>
+</section>
+</main>
+
+<nav class="bottomnav">
+  <button data-view="dashboard" class="active"><span>⌂</span><small>Accueil</small></button>
+  <button data-view="periods"><span>▦</span><small>Périodes</small></button>
+  <button data-view="add" class="plus"><span>＋</span><small>Ajouter</small></button>
+  <button data-view="recurring"><span>↻</span><small>Récurrents</small></button>
+  <button data-view="settings"><span>⚙︎</span><small>Réglages</small></button>
+</nav>
+
+<div id="modalWrap" class="modalwrap hidden"><div class="modal"><div class="row-title"><h3 id="modalTitle"></h3><button id="closeModal" class="round dark">×</button></div><div id="modalBody"></div></div></div>
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body></html>
